@@ -1,0 +1,41 @@
+# Mirrors the subset of Homebrew's own RuboCop config that affects formula
+# formatting, so editor-integrated RuboCop agrees with what `brew test-bot
+# --only-tap-syntax` enforces in CI.
+#
+# `brew style` does not read this file — it passes its own config explicitly
+# via `--config $HOMEBREW_LIBRARY/.rubocop.yml`, which overrides RuboCop's
+# directory discovery. This exists purely so local tooling stops fighting CI.
+# Homebrew remains the source of truth; keep these values in sync with it.
+
+AllCops:
+  TargetRubyVersion: 3.4
+  DisabledByDefault: true
+
+# RuboCop defaults to single_quotes; Homebrew requires double.
+# This mismatch is the whole reason this file exists.
+Style/StringLiterals:
+  Enabled: true
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  Enabled: true
+  EnforcedStyle: double_quotes
+
+Layout/HashAlignment:
+  Enabled: true
+  EnforcedHashRocketStyle: table
+  EnforcedColonStyle: table
+
+Layout/LineLength:
+  Enabled: true
+  Max: 118
+
+Layout/TrailingWhitespace:
+  Enabled: true
+
+Layout/TrailingEmptyLines:
+  Enabled: true
+
+# Formulae are evaluated in a DSL context and are exempt from this upstream.
+Style/FrozenStringLiteralComment:
+  Enabled: false
