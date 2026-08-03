@@ -1,25 +1,37 @@
 class Dotenvcrypt < Formula
-  VERSION = "v0.7.0".freeze
+  VERSION = "0.7.0".freeze
 
   desc "Securely encrypt, manage, and load your `.env` files in public repositories"
   homepage "https://github.com/namolnad/dotenvcrypt"
   url "https://github.com/namolnad/dotenvcrypt.git",
       tag:      VERSION,
-      revision: "add50128cf49c4bf8b5e3a0106d90e352208173f"
+      revision: "840cf5d4e389976252d60c6706d76cf82600f69f"
   license "MIT"
   head "https://github.com/namolnad/dotenvcrypt.git", branch: "main"
 
-  # Ruby is only needed to build and install the gem. At runtime the generated
+  # Ruby is only needed to build and install the gems. At runtime the generated
   # wrapper uses `/usr/bin/env ruby`, so it resolves the user's own Ruby on PATH
   # (rbenv, another Homebrew keg, system Ruby) rather than hardwiring one keg.
   depends_on "ruby" => :build
 
   def install
     ENV["GEM_HOME"] = libexec
-    system "gem", "build", "dotenvcrypt.gemspec"
+    ENV["GEM_PATH"] = libexec
+
+    # Core must be built and installed first — the CLI gem depends on it.
+    cd "core" do
+      system "gem", "build", "dotenvcrypt-core.gemspec"
+      system "gem", "install", "dotenvcrypt-core-#{VERSION}.gem"
+    end
+
+    # Then the CLI, which resolves dotenvcrypt-core from libexec.
     # `--env-shebang` writes `#!/usr/bin/env ruby` into the installed executable
-    # instead of the absolute path of the Ruby that happened to run the build.
-    system "gem", "install", "dotenvcrypt-#{VERSION}.gem", "--env-shebang"
+    # instead of the absolute path of the Ruby that ran the build.
+    cd "cli" do
+      system "gem", "build", "dotenvcrypt.gemspec"
+      system "gem", "install", "dotenvcrypt-#{VERSION}.gem", "--env-shebang"
+    end
+
     bin.install libexec / "bin/dotenvcrypt"
     bin.env_script_all_files(libexec / "bin", GEM_HOME: ENV["GEM_HOME"])
   end
