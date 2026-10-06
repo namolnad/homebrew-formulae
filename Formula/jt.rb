@@ -9,8 +9,6 @@ class Jt < Formula
   license "MIT"
   head "https://github.com/namolnad/jt.git", branch: "main"
 
-  depends_on macos: :catalina
-
   uses_from_macos "swift"
 
   def install

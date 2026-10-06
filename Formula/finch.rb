@@ -13,7 +13,6 @@ class Finch < Formula
   # 0.5.0 builds in the Swift 6 language mode, which needs a Swift 6.0
   # toolchain. Without this a stale Xcode fails deep in SwiftPM instead.
   depends_on xcode: ["16.0", :build]
-  depends_on macos: :catalina
 
   def install
     system "make", "build_with_disable_sandbox"
