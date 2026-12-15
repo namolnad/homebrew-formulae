@@ -1,11 +1,11 @@
 class Dotenvcrypt < Formula
-  VERSION = "0.7.0".freeze
+  VERSION = "0.8.0".freeze
 
   desc "Securely encrypt, manage, and load your `.env` files in public repositories"
   homepage "https://github.com/namolnad/dotenvcrypt"
   url "https://github.com/namolnad/dotenvcrypt.git",
-      tag:      VERSION,
-      revision: "840cf5d4e389976252d60c6706d76cf82600f69f"
+      tag:      "v#{VERSION}",
+      revision: "25f71b8e6abf1aa4b98871c3a974f4e1eff6b615"
   license "MIT"
   head "https://github.com/namolnad/dotenvcrypt.git", branch: "main"
 
@@ -37,17 +37,19 @@ class Dotenvcrypt < Formula
   end
 
   test do
-    # Create a test .env file
+    # A key from `keygen`, since a short passphrase now triggers a weak-key warning.
+    key = shell_output("#{bin}/dotenvcrypt keygen").strip
+    assert_match(/\Adck1_\h{64}\z/, key)
+
     (testpath / ".env").write("TEST=value")
 
-    # Test encryption
-    system bin / "dotenvcrypt", "encrypt", "--key", "testkey"
+    system bin / "dotenvcrypt", "encrypt", "--key", key
     assert_path_exists testpath / ".env.enc"
 
-    # Test that the original content is not in the encrypted file
-    refute_match "TEST=value", (testpath / ".env.enc").read
+    encrypted = (testpath / ".env.enc").read
+    assert_match(/\Adotenvcrypt:v2:/, encrypted)
+    refute_match "TEST=value", encrypted
 
-    # Test decryption
-    assert_match "TEST=value", shell_output("#{bin}/dotenvcrypt --key testkey decrypt #{testpath}/.env.enc").strip
+    assert_match "TEST=value", shell_output("#{bin}/dotenvcrypt --key #{key} decrypt #{testpath}/.env.enc").strip
   end
 end
